@@ -643,4 +643,34 @@ local function main()
             "INST.isService hardcoded false — capability bits unavailable via reflection",
             "property tag/type mapping is value-sniffed, not read from engine PropDescriptor",
             "terrain voxels captured via ReadVoxels (Luau encoding) not SMOOTHGRID packing",
-            "rb
+            "rbxassetid bytes resolved by getcustomasset as opaque cache paths, not inlined CONTENT pool",
+            "SSTR empty; no interning table emitted",
+            "Client-invisible services: " .. table.concat(invisibleLog, ", "),
+            "Bit ops reescritos a Lua 5.1 (band/bor/bxor): SHA-256 y CRC32 mas lentos",
+        },
+        terrain = terrainData and { voxelCount = terrainData.voxelCount, extents = tostring(terrainData.extents) } or nil,
+        assets = assetManifest,
+        instanceCount = #nodes,
+        classCount = #classOrder,
+        bufferBytes = #buffer,
+        crc32 = ("%08x"):format(crc),
+        sha256 = sha,
+    }
+    local mpath = path .. ".manifest.json"
+    local function jesc(s) return '"'..tostring(s):gsub('\\','\\\\'):gsub('"','\\"'):gsub('\n','\\n')..'"' end
+    local parts = { "{" }
+    parts[#parts+1] = '"spec":'..jesc(manifest.spec)..","
+    parts[#parts+1] = '"bufferBytes":'..manifest.bufferBytes..","
+    parts[#parts+1] = '"crc32":'..jesc(manifest.crc32)..","
+    parts[#parts+1] = '"sha256":'..jesc(manifest.sha256)..","
+    parts[#parts+1] = '"instanceCount":'..manifest.instanceCount..","
+    parts[#parts+1] = '"classCount":'..manifest.classCount..","
+    parts[#parts+1] = '"lossyStages":['..(function()
+        local t = {}; for _, s in ipairs(manifest.lossyStages) do t[#t+1] = jesc(s) end; return table.concat(t, ",")
+    end)().."]"
+    parts[#parts+1] = "}"
+    if have.writefile then writefile(mpath, table.concat(parts)) end
+    warn(("[ARCHIVE] manifest: %s"):format(mpath))
+end
+
+main()
