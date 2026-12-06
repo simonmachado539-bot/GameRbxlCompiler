@@ -1,6 +1,6 @@
 --!nocheck
--- Kestrel-7 rbxl serializer (client executor, Lua 5.1 / Luau compatible)
--- Target spec: Roblox binary v0. Chunk IDs: INST/PROP/PRNT/META/SSTR as cited.
+-- Kestrel-7 rbxl serializer (Lua 5.1 / Luau compatible)
+-- Target spec: Roblox binary v0. Chunk IDs: INST/PROP/PRNT/META/SSTR.
 -- Sin operadores bit a bit: band/bor/bxor/bnot/rshift/lshift inline.
 
 local CAPS = { "readfile","writefile","isfile","makefolder","listfiles",
@@ -15,7 +15,7 @@ local function capcheck()
     local missing = {}
     for _, c in ipairs(CAPS) do if not have[c] then missing[#missing+1] = c end end
     if #missing > 0 then
-        warn(("[ARCHIVE] missing capabilities: %s — degrading"):format(table.concat(missing, ", ")))
+        warn(("[ARCHIVE] missing capabilities: %s"):format(table.concat(missing, ", ")))
     end
     return have, missing
 end
@@ -646,7 +646,7 @@ local function main()
             "rbxassetid bytes resolved by getcustomasset as opaque cache paths, not inlined CONTENT pool",
             "SSTR empty; no interning table emitted",
             "Client-invisible services: " .. table.concat(invisibleLog, ", "),
-            "Bit ops reescritos a Lua 5.1 (band/bor/bxor): SHA-256 y CRC32 mas lentos",
+            "Bit ops reescritos a Lua 5.1: SHA-256 y CRC32 mas lentos",
         },
         terrain = terrainData and { voxelCount = terrainData.voxelCount, extents = tostring(terrainData.extents) } or nil,
         assets = assetManifest,
